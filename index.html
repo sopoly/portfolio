@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>alisolejmani.ir | Portfolio</title>
+<style>
+:root{
+  --bg:#101722; --panel:#142131; --bar:#203247; --fg:#e4edf5; --muted:#9aabba;
+  --blue:#55c7f3; --green:#5be49b; --yellow:#f5c451; --red:#ff6b73;
+  --font:"JetBrains Mono","Fira Code","DejaVu Sans Mono",Consolas,monospace;
+}
+body[data-theme="light"]{
+  --bg:#edf3f7; --panel:#ffffff; --bar:#d2dee7; --fg:#172532; --muted:#596b7b;
+  --blue:#087ea4; --green:#13834e; --yellow:#946300; --red:#bd2938;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--fg);font:14px/1.55 var(--font);display:flex;flex-direction:column;padding:12px;gap:12px;transition:background .18s ease,color .18s ease}
+a{color:var(--blue);text-decoration:none} a:hover{text-decoration:underline}
+header{background:var(--panel);border:1px solid var(--bar);border-radius:8px;padding:10px 14px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--bar)}
+.brand{color:var(--green);font-weight:700;letter-spacing:.02em;white-space:nowrap}
+.tools{display:flex;align-items:center;gap:14px}
+.clock{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
+#clock-time{color:var(--fg);font-weight:700}
+#theme-toggle{border:1px solid var(--bar);border-radius:5px;background:var(--panel);color:var(--fg);font:inherit;font-size:12px;padding:5px 9px;cursor:pointer}
+#theme-toggle:hover,#theme-toggle:focus-visible{border-color:var(--blue);outline:none}
+header h1{margin:0 0 8px;font-size:13px;font-weight:400;color:var(--muted)}
+header h1 b{color:var(--green)}
+.cmds{display:flex;flex-direction:column;gap:4px}
+.cmd-btn{all:unset;cursor:pointer;display:flex;align-items:baseline;gap:8px;padding:2px 4px;border-radius:4px;white-space:normal}
+.cmd-btn:hover,.cmd-btn:focus-visible{background:var(--bar)}
+.cmd-btn .n{color:var(--green);flex:0 0 11ch}
+.cmd-btn .d{color:var(--muted);white-space:normal}
+.win{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--bar);border-radius:8px;overflow:hidden}
+.titlebar{background:var(--bar);padding:7px 12px;display:flex;align-items:center;gap:7px;font-size:12px;color:var(--muted)}
+.dot{width:11px;height:11px;border-radius:50%}
+.titlebar .t{margin-left:8px}
+.body{flex:1;overflow-y:auto;padding:14px 16px;cursor:text}
+.entry{margin-bottom:10px}
+.ps{white-space:pre-wrap;color:var(--blue)}
+.ps .u{font-weight:700}.ps .p{color:var(--fg);font-weight:700}
+.ps .typed{color:var(--fg);font-weight:400}
+.out{margin:4px 0 0 0;white-space:pre-wrap;word-break:break-word}
+.k{color:var(--blue)} .g{color:var(--green)} .y{color:var(--yellow)} .r{color:var(--red)} .m{color:var(--muted)} .b{font-weight:700}
+.tag{display:inline-block;border:1px solid var(--bar);border-radius:4px;padding:0 6px;margin:0 4px 2px 0;color:var(--green)}
+.line{display:flex;gap:10px} .line>.m{min-width:13ch}
+#live .row{display:flex}
+#input{flex:1;background:none;border:0;outline:0;color:var(--fg);font:inherit;caret-color:var(--green);min-width:0}
+@media (max-width:600px){
+  body{padding:6px;font-size:13px}
+  .topbar{align-items:flex-start;gap:10px;flex-direction:column}
+  .tools{width:100%;justify-content:space-between;gap:8px}
+  .clock{gap:7px}
+  .line{flex-direction:column;gap:0;margin-bottom:6px}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="topbar">
+    <a class="brand" href="/" aria-label="alisolejmani.ir home">alisolejmani.ir</a>
+    <div class="tools">
+      <div class="clock" aria-label="Tehran local date and time">
+        <time id="clock-date"></time>
+        <time id="clock-time"></time>
+      </div>
+      <button id="theme-toggle" type="button" aria-pressed="false">☼ Light</button>
+    </div>
+  </div>
+  <h1><b>ali㉿alisolejmani.ir</b> ~ available commands (click or type; <span class="m">Tab</span> to autocomplete, <span class="m">↑↓</span> for history)</h1>
+  <nav class="cmds" id="guide" aria-label="Command guide"></nav>
+</header>
+
+<main class="win" id="win">
+  <div class="titlebar">
+    <span class="dot" style="background:#f87171"></span><span class="dot" style="background:#fbbf24"></span><span class="dot" style="background:#4ade80"></span>
+    <span class="t">ali㉿alisolejmani.ir: ~</span>
+  </div>
+  <div class="body" id="body">
+    <div id="log"></div>
+    <div id="live">
+      <div class="ps" id="ps1"></div>
+      <div class="row"><span class="ps"><span class="p">└─$&nbsp;</span></span>
+        <input id="input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Terminal input" autofocus>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+"use strict";
+
+/* ============================================================
+ * 1) CONTENT: the only part you need to edit (data, no logic)
+ * ============================================================ */
+const CONTENT = {
+  user: "ali", host: "alisolejmani.ir",
+  profile: {
+    name: "Your Name",
+    title: "Laravel Developer | Backend & Security Enthusiast",
+    location: "Nuremberg, Germany",
+    bio: [
+      "I build web applications and APIs with Laravel, and I enjoy",
+      "understanding how systems work under the hood: from Docker",
+      "and Linux to authentication and security.",
+    ],
+  },
+  projects: [
+    { name: "Shahrahsena", summary: "Directory platform with items, categories, guest reviews and a REST API.",
+      stack: ["Laravel", "Filament", "Next.js", "Docker"], links: { repo: "https://github.com/your-name/shahrahsena", demo: "" } },
+    { name: "Auth Token Service", summary: "Access/refresh token services with clean, SOLID-oriented design.",
+      stack: ["Laravel", "PHP 8", "PHPUnit"], links: { repo: "https://github.com/your-name/auth-tokens", demo: "" } },
+    { name: "Project Three", summary: "Short description of what it does and the problem it solves.",
+      stack: ["Tech A", "Tech B"], links: { repo: "", demo: "" } },
+  ],
+  stack: {
+    Backend:  ["PHP", "Laravel", "Filament", "REST APIs", "MySQL"],
+    Frontend: ["JavaScript", "Next.js", "Tailwind"],
+    DevOps:   ["Linux (Kubuntu)", "Docker", "Git", "n8n"],
+    Learning: ["Security", "CI/CD", "System design"],
+  },
+  experience: [
+    { period: "2025 - now", role: "Laravel Developer", org: "Company / Freelance",
+      points: ["What you built or improved, with a concrete result.", "Another concrete achievement."] },
+    { period: "2023 - 2025", role: "Junior Developer", org: "Company Name",
+      points: ["Short, specific bullet about your work."] },
+  ],
+  contact: {
+    email: "you@example.com",
+    note: "Open to junior/mid Laravel roles and freelance work.",
+    social: [
+      { label: "github",   url: "https://github.com/your-name" },
+      { label: "linkedin", url: "https://linkedin.com/in/your-name" },
+      { label: "x",        url: "https://x.com/your-name" },
+    ],
+  },
+};
+
+/* Clock and theme controls (browser-only; no backend needed) */
+const dateFormatter = new Intl.DateTimeFormat("en-GB", {
+  timeZone: "Asia/Tehran", calendar: "gregory", weekday: "short", day: "2-digit", month: "short", year: "numeric",
+});
+const timeFormatter = new Intl.DateTimeFormat("en-GB", {
+  timeZone: "Asia/Tehran", hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23",
+});
+const updateClock = () => {
+  const now = new Date();
+  document.getElementById("clock-date").textContent = dateFormatter.format(now);
+  document.getElementById("clock-time").textContent = timeFormatter.format(now);
+};
+updateClock();
+window.setInterval(updateClock, 1000);
+
+const themeButton = document.getElementById("theme-toggle");
+let savedTheme = "dark";
+try { savedTheme = localStorage.getItem("portfolio-theme") || "dark"; } catch (_) {}
+const applyTheme = (theme) => {
+  const isLight = theme === "light";
+  document.body.dataset.theme = isLight ? "light" : "dark";
+  themeButton.textContent = isLight ? "◐ Dark" : "☼ Light";
+  themeButton.setAttribute("aria-pressed", String(isLight));
+};
+applyTheme(savedTheme);
+themeButton.addEventListener("click", () => {
+  const nextTheme = document.body.dataset.theme === "light" ? "dark" : "light";
+  applyTheme(nextTheme);
+  try { localStorage.setItem("portfolio-theme", nextTheme); } catch (_) {}
+});
+
+/* ============================================================
+ * 2) Helpers
+ * ============================================================ */
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const span = (cls, text) => `<span class="${cls}">${esc(text)}</span>`;
+const link = (url, label = url) => `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label)}</a>`;
+const tags = (list) => list.map((t) => `<span class="tag">${esc(t)}</span>`).join("");
+const row = (label, html) => `<div class="line"><span class="m">${esc(label)}</span><span>${html}</span></div>`;
+
+/* ============================================================
+ * 3) Command registry (Open/Closed: add commands, never edit core)
+ *    Command shape: { name, description, aliases?, hidden?, run(args, ctx) => html }
+ * ============================================================ */
+class CommandRegistry {
+  #map = new Map();
+  register(cmd) {
+    [cmd.name, ...(cmd.aliases ?? [])].forEach((n) => this.#map.set(n, cmd));
+    return this;
+  }
+  resolve(name) { return this.#map.get(name); }
+  visible() { return [...new Set(this.#map.values())].filter((c) => !c.hidden); }
+  complete(prefix) { return [...this.#map.keys()].filter((n) => n.startsWith(prefix)).sort(); }
+}
+
+/* ============================================================
+ * 4) Commands (each one has a single responsibility)
+ * ============================================================ */
+const createCommands = (c) => [
+  {
+    name: "whoami", description: "who I am",
+    run: () => `${span("g b", c.profile.name)}\n${span("k", c.profile.title)}\n${span("m", "📍 " + c.profile.location)}\n\n${c.profile.bio.map(esc).join("\n")}\n\n${span("m", "Next: try")} ${span("g", "projects")}${span("m", ",")} ${span("g", "stack")}${span("m", ",")} ${span("g", "contact")}`,
+  },
+  {
+    name: "projects", description: "my work  (projects <n> for details)", aliases: ["ls"],
+    run: ([arg]) => {
+      const i = Number(arg) - 1;
+      const p = c.projects[i];
+      if (arg && !p) return span("r", `projects: no such project '${arg}' (1-${c.projects.length})`);
+      if (p) {
+        const links = Object.entries(p.links).filter(([, u]) => u).map(([k, u]) => `${k}: ${link(u)}`).join("\n    ") || span("m", "(no public links yet)");
+        return `${span("b", "NAME")}\n    ${esc(p.name)}\n${span("b", "DESCRIPTION")}\n    ${esc(p.summary)}\n${span("b", "STACK")}\n    ${tags(p.stack)}\n${span("b", "LINKS")}\n    ${links}`;
+      }
+      return c.projects.map((x, n) => `${span("m", `[${n + 1}]`)} ${span("g b", x.name)}\n    ${esc(x.summary)}\n    ${tags(x.stack)}`).join("\n") + `\n${span("m", "Tip: projects 1")}`;
+    },
+  },
+  {
+    name: "stack", description: "skills & tools", aliases: ["skills"],
+    run: () => Object.entries(c.stack).map(([group, items]) => row(group, tags(items))).join(""),
+  },
+  {
+    name: "experience", description: "work history", aliases: ["exp"],
+    run: () => c.experience.map((e) => `${span("m", e.period)}  ${span("g b", e.role)} ${span("m", "@")} ${span("k", e.org)}\n${e.points.map((p) => "  " + span("y", "*") + " " + esc(p)).join("\n")}`).join("\n\n"),
+  },
+  {
+    name: "contact", description: "get in touch & find me online",
+    run: () => row("email", link("mailto:" + c.contact.email, c.contact.email)) +
+      row("status", esc(c.contact.note)) +
+      c.contact.social.map((s) => row(s.label, link(s.url))).join(""),
+  },
+];
+
+/* Built-in commands that need access to the terminal itself */
+const createBuiltins = (registry) => [
+  {
+    name: "help", description: "list commands", aliases: ["?"],
+    run: () => registry.visible().map((cmd) => row(cmd.name, esc(cmd.description))).join("") + row("clear", "clear the screen  (Ctrl+L)"),
+  },
+  { name: "clear", description: "clear screen", hidden: true, run: (_a, ctx) => { ctx.terminal.clear(); return ""; } },
+  {
+    name: "exit", description: "return to the previous page",
+    run: () => {
+      if (window.history.length > 1) {
+        window.history.back();
+        return "Returning to the previous page...";
+      }
+      return span("m", "No previous page in this tab. Use your browser's Back button to leave.");
+    },
+  },
+];
+
+/* ============================================================
+ * 5) Command history (single responsibility: navigation)
+ * ============================================================ */
+class History {
+  #items = []; #cursor = 0;
+  push(v) { if (v && this.#items.at(-1) !== v) this.#items.push(v); this.#cursor = this.#items.length; }
+  prev() { this.#cursor = Math.max(0, this.#cursor - 1); return this.#items[this.#cursor] ?? ""; }
+  next() { this.#cursor = Math.min(this.#items.length, this.#cursor + 1); return this.#items[this.#cursor] ?? ""; }
+}
+
+/* ============================================================
+ * 6) Terminal (orchestrates input, registry, history and DOM)
+ * ============================================================ */
+class Terminal {
+  constructor({ registry, history, dom, identity }) {
+    Object.assign(this, { registry, history, dom, identity });
+    dom.ps1.innerHTML = this.#promptTop();
+    dom.input.addEventListener("keydown", (e) => this.#onKey(e));
+    dom.body.addEventListener("click", () => { if (!getSelection().toString()) dom.input.focus(); });
+  }
+
+  #promptTop() { return `┌──(${span("u", `${this.identity.user}㉿${this.identity.host}`)})-[${span("p", "~")}]`; }
+
+  #echo(cmd) {
+    return `<div class="ps">${this.#promptTop()}</div><div class="ps"><span class="p">└─$ </span><span class="typed">${esc(cmd)}</span></div>`;
+  }
+
+  print(html) {
+    const d = this.dom;
+    d.log.insertAdjacentHTML("beforeend", html);
+    d.body.scrollTop = d.body.scrollHeight;
+  }
+
+  clear() { this.dom.log.innerHTML = ""; }
+
+  execute(raw, { typed = true } = {}) {
+    const line = raw.trim();
+    if (typed) this.history.push(line);
+    const [name, ...args] = line.split(/\s+/);
+    let out = "";
+    if (line) {
+      const cmd = this.registry.resolve(name);
+      out = cmd ? cmd.run(args, { terminal: this }) : `${span("r", "zsh: command not found: " + name)}\n${span("m", "Type 'help' to see available commands.")}`;
+    }
+    if (name !== "clear") this.print(`<div class="entry">${this.#echo(line)}${out ? `<div class="out">${out}</div>` : ""}</div>`);
+    this.dom.body.scrollTop = this.dom.body.scrollHeight;
+  }
+
+  #autocomplete(value) {
+    const [first, ...rest] = value.split(/\s+/);
+    if (rest.length) return value;
+    const matches = this.registry.complete(first);
+    if (matches.length === 1) return matches[0] + " ";
+    if (matches.length > 1) this.print(`<div class="entry">${this.#echo(value)}<div class="out">${matches.map((m) => span("g", m)).join("  ")}</div></div>`);
+    return value;
+  }
+
+  #onKey(e) {
+    const input = this.dom.input;
+    if (e.key === "Enter") { const v = input.value; input.value = ""; this.execute(v); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); input.value = this.history.prev(); }
+    else if (e.key === "ArrowDown") { e.preventDefault(); input.value = this.history.next(); }
+    else if (e.key === "Tab") { e.preventDefault(); input.value = this.#autocomplete(input.value); }
+    else if (e.key.toLowerCase() === "l" && e.ctrlKey) { e.preventDefault(); this.clear(); }
+  }
+}
+
+/* ============================================================
+ * 7) Composition root (wire everything together)
+ * ============================================================ */
+const registry = new CommandRegistry();
+createCommands(CONTENT).forEach((cmd) => registry.register(cmd));
+createBuiltins(registry).forEach((cmd) => registry.register(cmd));
+
+const dom = { body: document.getElementById("body"), log: document.getElementById("log"), ps1: document.getElementById("ps1"), input: document.getElementById("input") };
+const terminal = new Terminal({ registry, history: new History(), dom, identity: { user: CONTENT.user, host: CONTENT.host } });
+
+/* Header guide is generated from the registry, so it never goes out of sync */
+const guide = document.getElementById("guide");
+registry.visible().forEach((cmd) => {
+  const b = document.createElement("button");
+  b.className = "cmd-btn"; b.type = "button"; b.title = cmd.description;
+  b.innerHTML = `<span class="n">${esc(cmd.name)}</span><span class="d">${esc(cmd.description)}</span>`;
+  b.addEventListener("click", () => { terminal.execute(cmd.name, { typed: false }); dom.input.focus(); });
+  guide.appendChild(b);
+});
+
+terminal.print(`<div class="entry out">${span("g b", "Welcome to " + CONTENT.profile.name + "'s portfolio")}\n${span("m", "Type 'help' to list commands, or click one in the header.")}</div>`);
+terminal.execute("whoami", { typed: false });
+dom.input.focus();
+</script>
+</body>
+</html>
