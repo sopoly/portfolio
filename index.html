@@ -70,14 +70,14 @@ header h1 b{color:var(--green)}
       <button id="theme-toggle" type="button" aria-pressed="false">☼ Light</button>
     </div>
   </div>
-  <h1><b>ali㉿alisolejmani.ir</b> ~ available commands (click or type; <span class="m">Tab</span> to autocomplete, <span class="m">↑↓</span> for history)</h1>
+  <h1><b>guest㉿alisolejmani.ir</b> ~ available commands (click or type; <span class="m">Tab</span> to autocomplete, <span class="m">↑↓</span> for history)</h1>
   <nav class="cmds" id="guide" aria-label="Command guide"></nav>
 </header>
 
 <main class="win" id="win">
   <div class="titlebar">
     <span class="dot" style="background:#f87171"></span><span class="dot" style="background:#fbbf24"></span><span class="dot" style="background:#4ade80"></span>
-    <span class="t">ali㉿alisolejmani.ir: ~</span>
+    <span class="t">guest㉿alisolejmani.ir: ~</span>
   </div>
   <div class="body" id="body">
     <div id="log"></div>
@@ -97,11 +97,11 @@ header h1 b{color:var(--green)}
  * 1) CONTENT: the only part you need to edit (data, no logic)
  * ============================================================ */
 const CONTENT = {
-  user: "ali", host: "alisolejmani.ir",
+  user: "guest", host: "alisolejmani.ir",
   profile: {
-    name: "Your Name",
+    name: "Ali Soleimani",
     title: "Laravel Developer | Backend & Security Enthusiast",
-    location: "Nuremberg, Germany",
+    location: "Iran, Tabriz",
     bio: [
       "I build web applications and APIs with Laravel, and I enjoy",
       "understanding how systems work under the hood: from Docker",
@@ -109,32 +109,27 @@ const CONTENT = {
     ],
   },
   projects: [
-    { name: "Shahrahsena", summary: "Directory platform with items, categories, guest reviews and a REST API.",
-      stack: ["Laravel", "Filament", "Next.js", "Docker"], links: { repo: "https://github.com/your-name/shahrahsena", demo: "" } },
-    { name: "Auth Token Service", summary: "Access/refresh token services with clean, SOLID-oriented design.",
-      stack: ["Laravel", "PHP 8", "PHPUnit"], links: { repo: "https://github.com/your-name/auth-tokens", demo: "" } },
-    { name: "Project Three", summary: "Short description of what it does and the problem it solves.",
-      stack: ["Tech A", "Tech B"], links: { repo: "", demo: "" } },
+    { name: "Shahrahsena", summary: "Directory platform for businesses with categories, cities, locations, ratings and reviews and a REST API.",
+      stack: ["Laravel", "Filament", "Next.js", "Docker"], links: { repo: "", demo: "" } },
+    { name: "Bookshop (WIP)", summary: "Online bookshop for Persian users.",
+      stack: ["Laravel", "Filament", "Next.js", "Docker"], links: { repo: "", demo: "" } },
   ],
   stack: {
     Backend:  ["PHP", "Laravel", "Filament", "REST APIs", "MySQL"],
-    Frontend: ["JavaScript", "Next.js", "Tailwind"],
-    DevOps:   ["Linux (Kubuntu)", "Docker", "Git", "n8n"],
-    Learning: ["Security", "CI/CD", "System design"],
+    DevOps:   ["Linux (Ubuntu)", "Docker", "Git"],
+    Learning: ["Javascript", "React.js", "Next.js", "Security", "CI/CD", "System design"],
   },
   experience: [
-    { period: "2025 - now", role: "Laravel Developer", org: "Company / Freelance",
-      points: ["What you built or improved, with a concrete result.", "Another concrete achievement."] },
-    { period: "2023 - 2025", role: "Junior Developer", org: "Company Name",
-      points: ["Short, specific bullet about your work."] },
+    { period: "2025 - now", role: "Laravel Developer", org: "Freelance",
+      points: [] },
   ],
   contact: {
-    email: "you@example.com",
+    email: "alisolejmani@gmail.com",
     note: "Open to junior/mid Laravel roles and freelance work.",
     social: [
-      { label: "github",   url: "https://github.com/your-name" },
-      { label: "linkedin", url: "https://linkedin.com/in/your-name" },
-      { label: "x",        url: "https://x.com/your-name" },
+      { label: "github",   url: "https://github.com/sopoly" },
+      { label: "linkedin", url: "https://linkedin.com/in/ali-soleimani-998969235" },
+      // { label: "x",        url: "" },
     ],
   },
 };
