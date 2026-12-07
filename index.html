@@ -16,9 +16,10 @@ body[data-theme="light"]{
 }
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
-body{background:var(--bg);color:var(--fg);font:14px/1.55 var(--font);display:flex;flex-direction:column;padding:12px;gap:12px;transition:background .18s ease,color .18s ease}
+html{overflow:hidden}
+body{position:absolute;top:var(--app-top,0px);width:100%;height:var(--app-height,100%);overflow:hidden;background:var(--bg);color:var(--fg);font:14px/1.55 var(--font);display:flex;flex-direction:column;padding:12px;gap:12px;transition:background .18s ease,color .18s ease}
 a{color:var(--blue);text-decoration:none} a:hover{text-decoration:underline}
-header{background:var(--panel);border:1px solid var(--bar);border-radius:8px;padding:10px 14px}
+header{flex-shrink:0;max-height:45%;overflow-y:auto;touch-action:pan-y;background:var(--panel);border:1px solid var(--bar);border-radius:8px;padding:10px 14px}
 .topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--bar)}
 .brand{color:var(--green);font-weight:700;letter-spacing:.02em;white-space:nowrap}
 .tools{display:flex;align-items:center;gap:14px}
@@ -34,10 +35,10 @@ header h1 b{color:var(--green)}
 .cmd-btn .n{color:var(--green);flex:0 0 11ch}
 .cmd-btn .d{color:var(--muted);white-space:normal}
 .win{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--bar);border-radius:8px;overflow:hidden}
-.titlebar{background:var(--bar);padding:7px 12px;display:flex;align-items:center;gap:7px;font-size:12px;color:var(--muted)}
+.titlebar{flex-shrink:0;background:var(--bar);padding:7px 12px;display:flex;align-items:center;gap:7px;font-size:12px;color:var(--muted)}
 .dot{width:11px;height:11px;border-radius:50%}
 .titlebar .t{margin-left:8px}
-.body{flex:1;overflow-y:auto;padding:14px 16px;cursor:text}
+.body{flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;padding:14px 16px;cursor:text}
 .entry{margin-bottom:10px}
 .ps{white-space:pre-wrap;color:var(--blue)}
 .ps .u{font-weight:700}.ps .p{color:var(--fg);font-weight:700}
@@ -53,6 +54,7 @@ header h1 b{color:var(--green)}
   .topbar{align-items:flex-start;gap:10px;flex-direction:column}
   .tools{width:100%;justify-content:space-between;gap:8px}
   .clock{gap:7px}
+  #input{font-size:16px}
   .line{flex-direction:column;gap:0;margin-bottom:6px}
 }
 </style>
@@ -84,7 +86,7 @@ header h1 b{color:var(--green)}
     <div id="live">
       <div class="ps" id="ps1"></div>
       <div class="row"><span class="ps"><span class="p">└─$&nbsp;</span></span>
-        <input id="input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Terminal input" autofocus>
+        <input id="input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Terminal input">
       </div>
     </div>
   </div>
@@ -109,7 +111,7 @@ const CONTENT = {
     ],
   },
   projects: [
-    { name: "Shahrahsena", summary: "Directory platform for businesses with categories, cities, locations, ratings and reviews and a REST API.",
+    { name: "Shahrahsena (Demo)", summary: "Directory platform for businesses with categories, cities, locations, ratings and reviews and a REST API.",
       stack: ["Laravel", "Filament", "Next.js", "Docker"], links: { repo: "", demo: "" } },
     { name: "Bookshop (WIP)", summary: "Online bookshop for Persian users.",
       stack: ["Laravel", "Filament", "Next.js", "Docker"], links: { repo: "", demo: "" } },
@@ -322,19 +324,38 @@ createBuiltins(registry).forEach((cmd) => registry.register(cmd));
 const dom = { body: document.getElementById("body"), log: document.getElementById("log"), ps1: document.getElementById("ps1"), input: document.getElementById("input") };
 const terminal = new Terminal({ registry, history: new History(), dom, identity: { user: CONTENT.user, host: CONTENT.host } });
 
+/* In-app browsers may resize only the visual viewport when the keyboard opens. */
+const viewport = window.visualViewport;
+const syncViewport = () => {
+  // Keep pinch zoom native rather than shrinking the layout along with it.
+  if (viewport && viewport.scale !== 1) return;
+  document.documentElement.style.setProperty("--app-height", `${viewport ? viewport.height : window.innerHeight}px`);
+  document.documentElement.style.setProperty("--app-top", `${viewport ? viewport.offsetTop : 0}px`);
+  if (document.activeElement === dom.input) dom.body.scrollTop = dom.body.scrollHeight;
+};
+window.addEventListener("resize", syncViewport);
+if (viewport) {
+  viewport.addEventListener("resize", syncViewport);
+  viewport.addEventListener("scroll", syncViewport);
+}
+syncViewport();
+const focusInputOnDesktop = () => {
+  if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) dom.input.focus();
+};
+
 /* Header guide is generated from the registry, so it never goes out of sync */
 const guide = document.getElementById("guide");
 registry.visible().forEach((cmd) => {
   const b = document.createElement("button");
   b.className = "cmd-btn"; b.type = "button"; b.title = cmd.description;
   b.innerHTML = `<span class="n">${esc(cmd.name)}</span><span class="d">${esc(cmd.description)}</span>`;
-  b.addEventListener("click", () => { terminal.execute(cmd.name, { typed: false }); dom.input.focus(); });
+  b.addEventListener("click", () => { terminal.execute(cmd.name, { typed: false }); focusInputOnDesktop(); });
   guide.appendChild(b);
 });
 
 terminal.print(`<div class="entry out">${span("g b", "Welcome to " + CONTENT.profile.name + "'s portfolio")}\n${span("m", "Type 'help' to list commands, or click one in the header.")}</div>`);
 terminal.execute("whoami", { typed: false });
-dom.input.focus();
+focusInputOnDesktop();
 </script>
 </body>
 </html>
