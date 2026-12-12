@@ -111,8 +111,8 @@ const CONTENT = {
     ],
   },
   projects: [
-    { name: "Shahrahsena (Demo)", summary: "Directory platform for businesses with categories, cities, locations, ratings and reviews and a REST API.",
-      stack: ["Laravel", "Filament", "Next.js", "Docker"], links: { repo: "", demo: "" } },
+    { name: "Shahrashena (Demo)", summary: "Directory platform for businesses with categories, cities, locations, ratings and reviews and a REST API.",
+      stack: ["Laravel", "Filament", "Next.js", "Docker"], links: { repo: "", demo: "https://shahrashena.alisolejmani.ir" } },
     { name: "Bookshop (WIP)", summary: "Online bookshop for Persian users.",
       stack: ["Laravel", "Filament", "Next.js", "Docker"], links: { repo: "", demo: "" } },
   ],
@@ -209,7 +209,10 @@ const createCommands = (c) => [
         const links = Object.entries(p.links).filter(([, u]) => u).map(([k, u]) => `${k}: ${link(u)}`).join("\n    ") || span("m", "(no public links yet)");
         return `${span("b", "NAME")}\n    ${esc(p.name)}\n${span("b", "DESCRIPTION")}\n    ${esc(p.summary)}\n${span("b", "STACK")}\n    ${tags(p.stack)}\n${span("b", "LINKS")}\n    ${links}`;
       }
-      return c.projects.map((x, n) => `${span("m", `[${n + 1}]`)} ${span("g b", x.name)}\n    ${esc(x.summary)}\n    ${tags(x.stack)}`).join("\n") + `\n${span("m", "Tip: projects 1")}`;
+      return c.projects.map((x, n) => {
+        const links = Object.entries(x.links).filter(([, u]) => u).map(([k, u]) => `${k}: ${link(u)}`).join("\n    ");
+        return `${span("m", `[${n + 1}]`)} ${span("g b", x.name)}\n    ${esc(x.summary)}\n    ${tags(x.stack)}${links ? `\n    ${links}` : ""}`;
+      }).join("\n") + `\n${span("m", "Tip: projects 1")}`;
     },
   },
   {
